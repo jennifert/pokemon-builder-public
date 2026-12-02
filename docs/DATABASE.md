@@ -24,8 +24,10 @@ database/seeds/001-generation-1.sql
 
 Current implementation status:
 
-- `database/schema.sql` currently contains only `generations`, `games`, and `sprite_sets`.
-- `database/seeds/001-generation-1.sql` currently seeds Generation I, Red/Blue/Yellow, and the Red & Blue / Yellow sprite sets.
+- `database/schema.sql` currently contains `generations`, `regions`, `games`, and `sprite_sets`.
+- `database/seeds/001-generation-1.sql` seeds Generation I, Kanto, Red/Blue/Yellow, and the Red & Blue / Yellow sprite sets.
+- The `games` table supports regional relationships, official games, custom game profiles, and base-game relationships.
+- Database foreign key and integrity checks have passed.
 - `.gitignore` excludes `database/pokemon-builder.sqlite`.
 - The generated `.sqlite` file is local build data and should not be committed.
 - `public/data/gen1.json` remains the migration source while the SQLite version is being built and verified.
@@ -663,7 +665,7 @@ If a future builder needs exact per-game rules beyond the current tables, add ga
 
 The schema is intentionally broader than the first migration. Pokémon Team Builder v1.1 does not need to populate every future-facing table immediately.
 
-## Phase 1 — already started
+## Phase 1 — Core game structure (Completed)
 
 Files:
 
@@ -675,13 +677,22 @@ database/seeds/001-generation-1.sql
 
 Implemented:
 
-```text
-generations
-games
-sprite_sets
-```
+- [x] `generations`
+- [x] `regions`
+- [x] `games`
+- [x] `sprite_sets`
 
-Do not remove or rewrite these because of the updated evolution JSON. The evolution changes do not affect them.
+Validation:
+
+- [x] Generation I metadata seeded.
+- [x] Kanto region seeded.
+- [x] Red, Blue, and Yellow game profiles seeded.
+- [x] Sprite sets seeded.
+- [x] Game, generation, and region relationships verified.
+- [x] Foreign key integrity verified.
+- [x] SQLite integrity check passed.
+
+The core game structure supports future official games and custom ROM hack profiles.
 
 ## Phase 2 — Pokémon and typing foundation
 
@@ -700,7 +711,6 @@ database/seeds/
 Recommended next tables:
 
 ```text
-regions
 types
 form_categories
 pokemon

@@ -39,6 +39,29 @@ Focus: migrate the stable Generation I application to Next.js and SQLite before 
 - [ ] Import existing Generation I JSON data into SQLite.
 - [ ] Validate imported Generation I data against the v1.0 dataset.
 
+## Dependency Maintenance (After SQLite Setup)
+
+Complete the SQLite schema, Generation I import, and database validation before modernizing the application dependencies.
+
+- [ ] Review current Node.js and npm LTS versions.
+- [ ] Run `npm outdated`.
+- [ ] Run `npm audit`.
+- [ ] Update compatible minor and patch dependencies.
+- [ ] Review and update `@axe-core/cli`.
+- [ ] Review and update `globals`.
+- [ ] Review and update `html-validate`.
+- [ ] Review Stylelint 18 migration requirements.
+- [ ] Review `stylelint-config-standard` compatibility.
+- [ ] Review Vite major-version migration requirements.
+- [ ] Determine whether Vite will be retained under the new application architecture.
+- [ ] Review npm installation script permissions for ChromeDriver and esbuild.
+- [ ] Perform a clean dependency installation.
+- [ ] Verify JavaScript, CSS, and HTML linting.
+- [ ] Verify production build.
+- [ ] Run accessibility and browser regression tests.
+- [ ] Confirm database integrity is unaffected.
+- [ ] Commit dependency updates separately from database changes.
+
 ## API / Data Layer
 
 - [ ] Add API routes for Pokémon data.
