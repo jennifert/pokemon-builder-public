@@ -59,3 +59,15 @@ CREATE TABLE sprite_sets (
 
                              UNIQUE (generation_id, slug)
 );
+
+
+-- Pokémon types
+
+CREATE TABLE types (
+                       id INTEGER PRIMARY KEY,
+                       name TEXT NOT NULL UNIQUE,
+                       introduced_generation_id INTEGER NOT NULL,
+
+                       FOREIGN KEY (introduced_generation_id)
+                           REFERENCES generations(id)
+);

@@ -18,14 +18,16 @@ docs/DATABASE.md
 
 database/schema.sql
 database/seeds/001-generation-1.sql
+database/seeds/002-generation-1-types.sql
 
 .gitignore
 ```
 
 Current implementation status:
 
-- `database/schema.sql` currently contains `generations`, `regions`, `games`, and `sprite_sets`.
+- `database/schema.sql` currently contains `generations`, `regions`, `games`, `sprite_sets`, and `types`.
 - `database/seeds/001-generation-1.sql` seeds Generation I, Kanto, Red/Blue/Yellow, and the Red & Blue / Yellow sprite sets.
+- `database/seeds/002-generation-1-types.sql` seeds all 15 Generation I Pokémon types.
 - The `games` table supports regional relationships, official games, custom game profiles, and base-game relationships.
 - Database foreign key and integrity checks have passed.
 - `.gitignore` excludes `database/pokemon-builder.sqlite`.
@@ -708,16 +710,14 @@ Create additional seed files under:
 database/seeds/
 ```
 
-Recommended next tables:
+Implementation progress:
 
-```text
-types
-form_categories
-pokemon
-pokemon_forms
-form_types
-pokemon_availability
-```
+- [x] `types`
+- [ ] `form_categories`
+- [ ] `pokemon`
+- [ ] `pokemon_forms`
+- [ ] `form_types`
+- [ ] `pokemon_availability`
 
 Keep `public/data/gen1.json` available as the source used to verify the imported rows.
 
