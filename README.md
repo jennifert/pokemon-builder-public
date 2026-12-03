@@ -7,12 +7,12 @@
 [![Data](https://img.shields.io/badge/Data-JSON-success)](https://www.json.org/)
 [![Vite](https://img.shields.io/badge/Bundler-Vite-646CFF?logo=vite)](https://vitejs.dev/)
 [![ESLint](https://img.shields.io/badge/ESLint-9-blue?logo=eslint&logoColor=white)](https://eslint.org/)
-[![Stylelint](https://img.shields.io/badge/Stylelint-16-263238?logo=stylelint&logoColor=white)](https://stylelint.io/)
+[![Stylelint](https://img.shields.io/badge/Linting-Stylelint-263238?logo=stylelint&logoColor=white)](https://stylelint.io/)
 [![JSDoc](https://img.shields.io/badge/Docs-JSDoc-F7DF1E?logo=javascript&logoColor=black)](https://jsdoc.app/)
 
 A modular, data-driven Pokémon team builder built with vanilla JavaScript, Vite, and Pico CSS.
 
-The application is designed around reusable generation data files, allowing new Pokémon generations to be added primarily through JSON rather than JavaScript changes.
+The current application uses reusable JSON generation data files. Development of a shared, generation-aware SQLite database is underway to support additional generations and custom game profiles without requiring increasingly complex JSON files.
 
 ## ✨ Features
 
@@ -28,28 +28,42 @@ The application is designed around reusable generation data files, allowing new 
 
 ## 🚧 Project Status
 
-Current Stable Version: **v1.0.0**
+Current Stable Version: **v1.0.1**
 
-Generation I is complete and available as the first stable release.
+Generation I is available in the stable JSON-powered application. The v1.0.1 release focuses on maintenance rather than adding new Pokémon generations.
 
-### Current Development
+### Current Development — v1.1.0
 
-The next planned release is **v1.0.1**, a maintenance release focused on dependency updates, tooling improvements, and minor cleanup. No major application architecture or new Pokémon generations are planned for this patch release.
+Development branch: [`v1.1-database`](https://github.com/jennifert/pokemon-builder-public/tree/v1.1-database)
+
+The current priority is building and validating the SQLite data foundation before changing the application architecture.
+
+Completed:
+
+- Core tables: `generations`, `regions`, `games`, `sprite_sets`, and `types`.
+- Generation I metadata, Kanto, Red/Blue/Yellow, sprite sets, and all 15 Generation I types seeded.
+- Python database initialization utility with validation, backups, confirmation, safe replacement, and error handling.
+- Successful rebuild, cancellation, backup validation, installed database verification, and simulated failure testing.
+- Database design and initialization documentation.
+
+Next: form categories, Pokémon species and forms, historical typing, availability, evolutions, type effectiveness, and the Generation I import and regression checks.
+
+The application still runs from JSON. SQLite is not yet connected to the frontend or a public API.
 
 ### What's Next
 
-Development after v1.0.1 will begin the **v1.1.0 architecture update**, migrating the application to Next.js with API routes and a SQLite-backed data model.
+After the SQLite schema, Generation I import, and data validation are complete, review dependencies and choose the application/API architecture. A Python-based backend and Next.js API routes are both under consideration; the final choice is not required for the database work.
 
-This will establish the foundation for additional generations, generation-aware Pokémon data, forms, Mega Evolutions, and other mechanics without relying on increasingly complex generation-specific JSON files.
+The goal remains to preserve existing Generation I behavior before adding new generations. Future custom game profiles may also support companion sites for Pokémon ROM enhancement projects.
 
-See [`TODO.md`](./TODO.md) for the full development roadmap and planned v1.1.0 migration.
+See [`TODO.md`](./TODO.md) for the roadmap and [`docs/DATABASE.md`](./docs/DATABASE.md) for the database model and development workflow.
 
 ## 📄 License
 
 This project is licensed under the **MIT License**.
 
 - ✅ Use, copy, modify, merge, publish, distribute
-- ✅ No attribution required (but appreciated)
+- ✅ Retain the copyright and permission notices as required by the [MIT License](./LICENSE)
 - ❌ No warranty included — use at your own risk
 
 ## ⚠️ Pokémon Sprite Usage
@@ -58,22 +72,24 @@ All Pokémon names, images, and data are © Nintendo, Game Freak, and The Pokém
 
 This project references publicly available sprite assets hosted by the [PokeAPI sprite repository](https://github.com/PokeAPI/sprites) for educational and fan use only.
 
-This project does **not** distribute or claim ownership of any Pokémon intellectual property.
+This project is unofficial and does not claim ownership of Pokémon intellectual property. Sprite image files are not bundled in this repository. The MIT License applies to the project’s original code, not third-party Pokémon assets.
 
 ## 🛠 Tech Stack
 
 - Frontend: HTML5 + Vanilla JavaScript (ES Modules)
 - Styling: Pico CSS + application-specific CSS
 - Bundler: Vite
-- Data: JSON
+- Current application data: JSON
+- Database under development: SQLite
+- Database development tooling: Python 3 (standard library)
+- API/backend: to be selected after the database milestone
 - Documentation: JSDoc
 - Linting: ESLint, Stylelint, html-validate
 - Accessibility: axe-core CLI
 
 ### Version Information
 
-- Pico.css: 2.1.1
-- ESLint: 9.28.0
+See `package.json` and `package-lock.json` for the current JavaScript tooling and locked dependency versions. Dependency modernization is planned after the SQLite schema, import, and validation milestone.
 
 
 ## 📦 Prerequisites
@@ -82,6 +98,14 @@ This project does **not** distribute or claim ownership of any Pokémon intellec
 - NPM: 10.9.2
 - Git CLI
 - Optionally: [VS Code](https://code.visualstudio.com/)
+
+For database development only:
+
+- Python 3 with the standard-library `sqlite3` module (tested with Python 3.14.4 under Ubuntu/WSL).
+- SQLite command-line client, optional for independent verification.
+- A SQLite-capable editor or database client, optional.
+
+The existing JSON-powered frontend does not require Python or SQLite. The Node.js and npm versions above are the previously documented development versions; review supported versions during dependency maintenance.
 
 ## 🖥 Browser Support
 
@@ -119,7 +143,7 @@ sprites/sprites/pokemon/versions/generation-i
 
 Paste them under:
 ```
-pokemon-builder/public/img/
+pokemon-builder-public/public/img/
 ```
 
 You should now have:
@@ -141,6 +165,26 @@ npm run dev
 ```
 http://localhost:5173
 ```
+
+## 🗄️ Database Development (v1.1.0)
+
+The SQLite database is a development artifact on the `v1.1-database` branch. It is not required to run the current frontend.
+
+From the repository root, run:
+
+```bash
+python3 database/scripts/init_db.py
+```
+
+On an existing database, enter `REBUILD` to confirm replacement. Any other response cancels the operation.
+
+**Before rebuilding:** close all connections to the working database, including database clients such as IntelliJ. The initializer reconstructs the database from the schema and SQL seeds; local changes not represented in those sources are not carried into the new database. It creates and validates a backup of the existing database before replacement. Run only one initializer at a time.
+
+- Generated database: `database/pokemon-builder.sqlite` (not committed).
+- Persistent backups: `~/pokemon-builder-backups/`.
+- Setup, safety requirements, recovery guidance and testing details: [`docs/DATABASE.md`](./docs/DATABASE.md).
+
+The initializer was developed through guided Python exercises and AI-assisted implementation of advanced sections. See its module docstring and the database documentation for development and learning notes.
 
 ## 📁 Project Structure
 
@@ -166,15 +210,24 @@ http://localhost:5173
 ├── public/
 │   ├── data/
 │   │   ├── generations.json    # Available Pokémon generations
-│   │   ├── gen1.json           # Generation I game and Pokémon data
-│   │   ├── gen2.json           # Generation II data (future support)
-│   │   └── ...                 # Future generation data
+│   │   └── gen1.json           # Generation I game and Pokémon data
 │   │
 │   └── img/
 │       ├── generation-i/       # Generation I sprites
 │       └── ...                 # Future generation sprites
 │
-├── docs/                       # Generated JSDoc documentation
+├── database/                   # v1.1 SQLite development
+│   ├── schema.sql              # Database schema
+│   ├── seeds/
+│   │   ├── 001-generation-1.sql # Game and generation metadata
+│   │   └── 002-generation-1-types.sql
+│   ├── scripts/
+│   │   └── init_db.py          # Safe database initialization utility
+│   └── pokemon-builder.sqlite  # Generated locally; ignored by Git
+│
+├── docs/
+│   ├── DATABASE.md             # SQLite design and development workflow
+│   └── ...                     # Other documentation and screenshots
 │
 ├── package.json                # Project metadata and npm scripts
 ├── package-lock.json           # Locked dependency versions
@@ -198,7 +251,7 @@ Game data lives under:
 
 `public/data/`
 
-Each supported generation is represented by its own JSON file.
+In the current application, each supported generation is represented by its own JSON file.
 
 Example:
 
@@ -210,12 +263,24 @@ Enabled Generation
         │
         ▼
 gen1.json
-
-Future:
-gen2.json
-gen3.json
-...
 ```
+
+The planned v1.1 flow is separate from the current runtime:
+
+```text
+SQL schema + ordered seeds + planned Generation I importer
+                         │
+                         ▼
+                   SQLite database
+                         │
+                         ▼
+                   API / data layer
+                         │
+                         ▼
+                     Team Builder
+```
+
+Only the initial schema, seeds, and database initializer are implemented so far. The importer, API and frontend integration remain planned.
 
 ## 📷 Screenshots
 
@@ -237,7 +302,7 @@ The project separates application logic from Pokémon data.
 
 - `src/` contains reusable JavaScript modules.
 - `public/data/` contains generation-specific game data.
-- Adding a new generation should primarily involve creating a new JSON file rather than modifying JavaScript.
+- The existing application loads JSON; the v1.1 goal is to add future generations primarily through relational data rather than rewriting application logic.
 - `style.css` contains only project-specific styles, while `pico.min.css` provides the base UI framework.
 
 ## 📜 NPM Scripts
@@ -259,7 +324,8 @@ The project separates application logic from Pokémon data.
 ## 📘 Documentation
 
 - [`TODO.md`](./TODO.md) — Full roadmap and implementation plan
-- [Live API Docs](https://jennifert.github.io/pokemon-builder-public-docs/) — Auto-generated [JSDoc](https://jsdoc.app/) documentation
+- [`docs/DATABASE.md`](./docs/DATABASE.md) — SQLite design, initialization, testing and backup guidance
+- [JavaScript Code Reference](https://jennifert.github.io/pokemon-builder-public-docs/) — Auto-generated [JSDoc](https://jsdoc.app/) documentation (not a REST API reference)
 
 ## 🎯 Project Goals
 
@@ -285,7 +351,7 @@ This project uses [JSDoc](https://jsdoc.app/) to generate documentation from cod
 npm run docs
 ```
 
-This will populate the `/docs` folder with up-to-date HTML documentation.
+Check the configured JSDoc output destination before regenerating documentation to ensure it does not overwrite handwritten documentation such as `docs/DATABASE.md`.
 
 #### 📖 How it's structured:
 
@@ -319,7 +385,7 @@ npm run build
 
 ## 🌐 Deployment
 
-The public site is deployed as a static site through DigitalOcean.
+The current JSON-powered public site is deployed as a static site through DigitalOcean. The future database/API deployment approach will be documented after the application architecture is selected.
 
 1. Run the local production checks and build.
 2. Copy the contents of the generated `dist/` folder into the private deployment repository.

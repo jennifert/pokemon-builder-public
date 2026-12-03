@@ -4,40 +4,63 @@ This document tracks development tasks by planned release.
 
 **v1.0** completed the original Generation I application using Vanilla JavaScript, Vite, Pico CSS, and JSON-based generation data.
 
-Beginning with **v1.1**, the application will move to **Next.js, API routes, and SQLite**. The database will provide a shared National Pokédex and generation-aware data model so later generations, forms, type changes, Mega Evolutions, and other mechanics can be added without maintaining increasingly complex generation-specific JSON files.
+**v1.0.1** is the maintenance release of the Generation I application.
+
+Development of **v1.1** is underway on `v1.1-database`. The SQLite database will provide a shared National Pokédex and generation-aware model for later generations, forms, type changes, Mega Evolutions, and custom game profiles. The existing application remains JSON-powered until migration and regression testing are complete.
 
 ---
 
-# 🏗️ v1.1.0 — Next.js, API & Database Migration
+# 🏗️ v1.1.0 — SQLite & Application Architecture Migration
 
-Focus: migrate the stable Generation I application to Next.js and SQLite before adding additional generations.
+Focus: complete the SQLite schema and Generation I data migration first, then choose and implement the API/application architecture before adding additional generations.
 
 > Goal: preserve the existing Generation I functionality while replacing the JSON-based data architecture with a relational, generation-aware data model.
 
-## Next.js Migration
+## SQLite Database (Current Priority)
 
-- [ ] Create the Next.js application structure.
-- [ ] Migrate the existing Pico CSS interface.
-- [ ] Migrate Generation I filtering and party behavior.
-- [ ] Migrate defensive team analysis.
-- [ ] Preserve existing accessibility behavior.
-- [ ] Remove Vite-specific configuration after migration is complete.
+Design and implementation details: [`docs/DATABASE.md`](./docs/DATABASE.md).
 
-## SQLite Database
+### Completed foundation
 
-- [ ] Add SQLite database support.
-- [ ] Create database initialization/schema tooling.
-- [ ] Create a National Pokédex Pokémon table.
-- [ ] Create generation data.
-- [ ] Create game/version data.
-- [ ] Create type data.
-- [ ] Create generation-aware Pokémon typing data.
-- [ ] Create Pokémon availability/version data.
-- [ ] Create evolution-related data required by existing filters.
-- [ ] Design support for alternate forms.
-- [ ] Design support for Mega Evolutions and future generation-specific mechanics.
-- [ ] Import existing Generation I JSON data into SQLite.
-- [ ] Validate imported Generation I data against the v1.0 dataset.
+- [x] Add standalone SQLite development database support.
+- [x] Create `database/schema.sql` and ordered SQL seed files.
+- [x] Create `generations` and seed Generation I metadata.
+- [x] Create `regions` and seed Kanto.
+- [x] Create `games` and seed Red, Blue, and Yellow.
+- [x] Create `sprite_sets` and seed Red & Blue and Yellow sets.
+- [x] Create `types` and seed all 15 Generation I types.
+- [x] Design support for alternate forms and future generation-specific mechanics.
+- [x] Design custom game profiles with base-game relationships.
+- [x] Create `database/scripts/init_db.py`.
+- [x] Implement temporary builds, confirmation, validation, persistent backups, and safe replacement.
+- [x] Test successful rebuild, cancellation, installed database, and simulated failure handling.
+- [x] Ignore generated database, SQLite auxiliary files, temporary builds, and Python cache files.
+- [x] Document database initialization and AI-assisted development notes.
+- [x] Commit and push the initializer (`2d34ae9`).
+
+### Remaining core tables
+
+- [ ] Create `form_categories` (next).
+- [ ] Create `pokemon` (shared National Pokédex species).
+- [ ] Create `pokemon_forms` (including default forms).
+- [ ] Create `form_types` (generation-aware Pokémon typing).
+- [ ] Create `pokemon_availability` (game/version availability).
+- [ ] Create `evolution_methods`.
+- [ ] Create `items`.
+- [ ] Create `evolutions` with explicit targets and conditions/notes as appropriate.
+- [ ] Create `type_effectiveness` with generation-aware type charts.
+
+### Generation I data migration and validation
+
+- [ ] Implement a Python importer for existing `public/data/gen1.json`.
+- [ ] Populate species, default forms, typing and availability.
+- [ ] Populate explicit evolution targets and item/method metadata.
+- [ ] Seed the Generation I type chart.
+- [ ] Verify expected record counts, all 151 species, relationships and seed/import completeness.
+- [ ] Compare calculated defensive matchups against the existing JSON data.
+- [ ] Verify all existing filters against the v1.0 dataset.
+- [ ] Ensure the initializer/import workflow can reproduce the complete development dataset.
+- [ ] Keep JSON migration/regression data until parity is confirmed.
 
 ## Dependency Maintenance (After SQLite Setup)
 
@@ -62,6 +85,23 @@ Complete the SQLite schema, Generation I import, and database validation before 
 - [ ] Confirm database integrity is unaffected.
 - [ ] Commit dependency updates separately from database changes.
 
+## Application Architecture Decision (After Database and Dependency Review)
+
+The schema and SQL seeds are independent of the eventual backend. Next.js is an option, not a committed migration requirement.
+
+- [ ] Evaluate a Python-based API with the existing frontend versus a Next.js application with API routes.
+- [ ] Decide whether to retain Vite and vanilla JavaScript or migrate the frontend.
+- [ ] Choose the database access layer, project layout, API framework and deployment approach.
+- [ ] Document the decision before restructuring application code.
+
+## Frontend Integration
+
+- [ ] Set up the selected application structure.
+- [ ] Retain or migrate the existing Pico CSS interface.
+- [ ] Connect Generation I filtering and party behavior to the new data layer.
+- [ ] Preserve defensive team analysis and accessibility behavior.
+- [ ] Remove Vite-specific configuration only if the selected architecture no longer uses it.
+
 ## API / Data Layer
 
 - [ ] Add API routes for Pokémon data.
@@ -71,6 +111,9 @@ Complete the SQLite schema, Generation I import, and database validation before 
 - [ ] Move database queries into a reusable data layer.
 - [ ] Keep UI components independent from direct SQLite access.
 - [ ] Add consistent API error handling.
+- [ ] Document API contracts, validation and example responses.
+- [ ] Set up a Bruno collection with local development requests and environments.
+- [ ] Test success and error responses before frontend integration.
 - [ ] Ensure production Pokémon data is read-only through the public application.
 
 ## Gen I Regression Testing
@@ -91,11 +134,12 @@ Complete the SQLite schema, Generation I import, and database validation before 
 
 ## Cleanup
 
-- [ ] Remove generation JSON files once database migration is verified.
+- [ ] Retire runtime generation JSON files only after database migration and regression testing; preserve any needed migration fixtures or source data.
 - [ ] Remove obsolete JSON loading utilities.
-- [ ] Remove obsolete Vite files and dependencies.
-- [ ] Update README for Next.js development.
-- [ ] Document database initialization.
+- [ ] Remove obsolete Vite files and dependencies only if Vite is replaced.
+- [ ] Update README for the selected application architecture.
+- [x] Document database initialization.
+- [ ] Review JSDoc output configuration so generated files do not overwrite handwritten database documentation.
 - [ ] Document API/data architecture.
 - [ ] Update deployment documentation.
 
@@ -107,6 +151,7 @@ Focus: add Gold, Silver, and Crystal using the new database-driven architecture.
 
 > Goal: adding Generation II should primarily require adding data rather than generation-specific application logic.
 
+- [ ] Add Generation II Pokémon species and default forms.
 - [ ] Add Generation II Pokémon availability.
 - [ ] Add Gold, Silver, and Crystal version data.
 - [ ] Add Generation II sprite data/assets.
@@ -175,6 +220,20 @@ Each generation should primarily extend database content. New application logic 
 
 # 🔮 Future Features
 
+## Custom ROM Enhancement Game Profiles
+
+Future companion sites should reuse this Team Builder rather than maintain separate applications. Game-specific data must reflect the actual rules, typing, forms, evolution and availability of each project, rather than treating the project as an unchanged official generation.
+
+- [ ] Support loading a custom profile through `?game-id=<slug>`.
+- [ ] Add Pokémon Soul Yellow (`soul-yellow`).
+- [ ] Add Pokémon Crystal Complete (`crystal-complete`).
+- [ ] Add Pokémon Verdant (`verdant`).
+- [ ] Add the HGSS modernization and Platinum overhaul profiles (proposed IDs: `hgss`, `platinum`).
+- [ ] Define per-game overrides when base generation rules are insufficient.
+- [ ] Document how companion sites can link to the shared Team Builder and its public source repository.
+
+These are later milestones; the v1.1 priority remains Generation I parity.
+
 ## Team Analysis
 
 - [ ] Sort defensive matchup table so the largest weaknesses appear first.
@@ -200,7 +259,8 @@ Each generation should primarily extend database content. New application logic 
 ## Database / Data Validation
 
 - [ ] Add validation for database seed/import data.
-- [ ] Add database integrity checks.
+- [x] Add foreign key and SQLite integrity checks to the initializer.
+- [ ] Extend validation to enforce dataset completeness and expected record counts.
 - [ ] Test generation-aware Pokémon typing.
 - [ ] Test version availability data.
 - [ ] Test form and Mega Evolution relationships.
@@ -212,7 +272,7 @@ Each generation should primarily extend database content. New application logic 
 
 ## Linting / Formatting
 
-- [ ] Consider Prettier for HTML/JSX, JavaScript, CSS, JSON, SQL, and Markdown.
+- [ ] Consider Prettier for supported HTML/JSX, JavaScript, CSS, JSON and Markdown files, plus appropriate SQL/Python formatting tools if needed.
 
 ## Automated Testing
 
