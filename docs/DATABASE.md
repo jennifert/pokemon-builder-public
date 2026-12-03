@@ -19,6 +19,7 @@ docs/DATABASE.md
 database/schema.sql
 database/seeds/001-generation-1.sql
 database/seeds/002-generation-1-types.sql
+database/scripts/init_db.py
 
 .gitignore
 ```
@@ -33,8 +34,90 @@ Current implementation status:
 - `.gitignore` excludes `database/pokemon-builder.sqlite`.
 - The generated `.sqlite` file is local build data and should not be committed.
 - `public/data/gen1.json` remains the migration source while the SQLite version is being built and verified.
+- `database/scripts/init_db.py` implements automated database construction, validation, backups, and safe replacement.
+- The database initialization utility has passed functional and simulated failure testing.
 
 This means the updated evolution data does **not** require undoing or migrating any existing evolution tables yet. Those tables have not been created in `database/schema.sql`.
+
+## Database Initialization Utility
+
+**Script:** `database/scripts/init_db.py`
+
+**Status:** Implemented
+
+The database initialization utility provides a repeatable process for constructing and rebuilding the local Pokémon Team Builder SQLite development database.
+
+### Features
+
+- Uses relative paths resolved from the script's location.
+- Automatically discovers and executes SQL seed files in filename order.
+- Enables SQLite foreign key enforcement during database construction.
+- Builds the new database in a temporary directory.
+- Validates foreign key relationships and database integrity.
+- Requires explicit confirmation before rebuilding an existing database.
+- Checks for SQLite auxiliary files before replacement.
+- Creates uniquely named, persistent backups of the existing database.
+- Validates backups using read-only SQLite connections.
+- Replaces the working database after successful construction and backup validation.
+- Automatically closes database connections and cleans up temporary directories.
+- Handles anticipated errors and returns appropriate exit codes.
+
+### Usage
+
+From the repository root:
+
+```bash
+python3 database/scripts/init_db.py
+```
+
+If an existing database is found, type `REBUILD` to confirm replacement. Any other response cancels the operation.
+
+### Generated database
+
+```text
+database/pokemon-builder.sqlite
+```
+
+The generated database is excluded from version control.
+
+### Backups
+
+Backups are stored outside the repository:
+
+```text
+~/pokemon-builder-backups/
+```
+
+Each backup is stored in a uniquely named directory to prevent previous backups from being overwritten.
+
+### Safety requirements
+
+Disconnect IntelliJ's database connection and close all other connections to the working database before running the initializer.
+
+The utility is intended for offline development databases, not live production databases.
+
+SQLite auxiliary file checks provide additional protection but do not guarantee that all database connections have been closed.
+
+### Backup recovery
+
+If a backup needs to be restored:
+
+1. Disconnect all database connections.
+2. Locate the required backup.
+3. Validate the backup using a read-only SQLite connection.
+4. Preserve a separate copy of the current database, if present.
+5. Restore the validated backup to the working database location using a staged file replacement.
+6. Validate the restored database before reconnecting applications.
+
+Never manually delete SQLite journal or write-ahead log files to bypass safety checks.
+
+### Development and learning notes
+
+The initializer was developed in December 2026 with guidance from OpenAI's ChatGPT, before completing Python Development II at Durham College.
+
+Development involved guided exercises, independent coding, debugging, testing and AI-assisted implementation of more advanced Python concepts.
+
+The script will be revisited following completion of additional Python coursework.
 
 ## Design Principles
 
@@ -48,6 +131,34 @@ This means the updated evolution data does **not** require undoing or migrating 
 - Final-evolution status should ultimately be derived from applicable evolution relationships rather than stored as a permanent species property.
 - Evolution data describes how the **current Pokémon/form evolves onward**, not how that Pokémon/form was obtained.
 - Pokémon Verdant / the Emerald Expansion companion builder should be represented as its own game/data profile rather than pretending it is an official Generation VI game.
+
+## Testing and validation
+
+Tested successfully on December 2, 2026, using Python 3.14.4
+and SQLite 3.46.1 in Ubuntu under WSL on Windows 11.
+
+- [x] Temporary database construction
+- [x] Automatic SQL seed execution
+- [x] Foreign key validation
+- [x] Database integrity validation
+- [x] Rebuild confirmation
+- [x] Rebuild cancellation
+- [x] Persistent backup creation
+- [x] Read-only backup validation
+- [x] Database replacement
+- [x] Installed database verification
+- [x] Automatic resource cleanup
+- [x] Exception handling
+- [x] Simulated auxiliary file safety test
+- [x] Preservation of original test file when installation fails
+
+### Known limitations
+
+- Intended for offline development databases only.
+- All existing database connections must be closed before rebuilding.
+- Auxiliary file checks do not guarantee that a database is unlocked.
+- Dataset completeness checks will be expanded as additional
+  Pokémon tables and import scripts are implemented.
 
 ---
 

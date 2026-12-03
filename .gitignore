@@ -29,4 +29,14 @@ dist/
 # Ignore all sprite images
 public/img/*
 !public/img/.gitkeep
+
+# Generated SQLite database
 database/pokemon-builder.sqlite
+database/pokemon-builder.sqlite-*
+
+# Temporary database builds
+database/.db-build-*/
+
+# Python generated files
+__pycache__/
+*.pyc
