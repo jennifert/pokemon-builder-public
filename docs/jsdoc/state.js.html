@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>JSDoc: Source: party.js</title>
+    <title>JSDoc: Source: state.js</title>
 
     <script src="scripts/prettify/prettify.js"> </script>
     <script src="scripts/prettify/lang-css.js"> </script>
@@ -17,7 +17,7 @@
 
 <div id="main">
 
-    <h1 class="page-title">Source: party.js</h1>
+    <h1 class="page-title">Source: state.js</h1>
 
     
 
@@ -27,103 +27,80 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>/**
- * @file party.js
- * @description Manages the user's party of up to 6 Pokémon.
- * - Handles display rendering for each Pokémon
- * - Provides logic for clearing the party
- * - Analyzes type effectiveness via utility modules
+ * @file state.js
+ * @description DOM state selectors shared across modules.
+ * These provide access to user input fields and result containers.
  */
 
-import { selectedSprites } from './state.js';
-
-/** @constant {number} maxPartySize - The maximum allowed number of Pokémon in a party */
-export const maxPartySize = 6;
 
 /**
- * @type {string[]}
- * @description An array of Pokémon dex IDs currently in the party.
+ * @type {HTMLSelectElement}
+ * @description Dropdown for choosing a Pokémon generation
  */
-export const party = [];
+export const selectedGeneration = document.getElementById('generation');
 
 /**
- * Updates the party display area with current party Pokémon.
- *
- * @param {Object|null} generationData
- * @returns {void}
+ * @type {HTMLFieldSetElement}
+ * @description Generation-dependent form controls
  */
-export function updatePartyDisplay(generationData) {
-
-  const container = document.getElementById('partyDisplay');
-  const partyCount = document.getElementById('partyCount');
-  const clearPartyButton = document.getElementById('clearParty');
-
-  partyCount.textContent = `Party (${party.length}/${maxPartySize})`;
-  clearPartyButton.classList.toggle(
-    'hidden',
-    party.length === 0
-  );
-
-  container.innerHTML = '';
-
-  if (!generationData) {
-    container.innerHTML = '&lt;em>Party is empty.&lt;/em>';
-    return;
-  }
-
-  const imageBase =
-    generationData.imageSrc +
-    selectedSprites.value +
-    '/transparent/';
-
-  const pokemonList = generationData.pokemon;
-
-  for (const dexId of party) {
-    const mon = pokemonList.find(
-      pokemon => pokemon.dexId === dexId
-    );
-
-    if (!mon) continue;
-
-    const name = mon.name;
-
-    const imageName =
-      dexId.replace(/^0+/, '');
-
-    const sprite =
-      `${imageBase}${imageName}.png`;
-
-    container.innerHTML += `
-      &lt;button
-        type="button"
-        class="party-info"
-        data-dexid="${dexId}"
-        aria-label="Remove ${name} from party"
-        title="Remove ${name} from party"
-      >
-        &lt;img src="${sprite}" alt="">
-
-        &lt;span class="party-info-name">
-          ${name}
-        &lt;/span>
-      &lt;/button>
-    `;
-  }
-
-  if (party.length === 0) {
-    container.innerHTML += '&lt;em>Party is empty.&lt;/em>';
-  }
-}
+export const generationOptions = document.getElementById('generationOptions');
+export const generationTitle = document.getElementById('generationTitle');
+export const generationDescription = document.getElementById('generationDescription');
+export const generationInfo = document.getElementById('generationInfo');
 
 /**
- * Clears all Pokémon from the party and hides the Clear Party button.
- * Also re-renders the (empty) party area.
- * @returns {void}
+ * @type {HTMLSelectElement}
+ * @description Dropdown for choosing sprite style
  */
-export function clearParty(generationData) {
-  party.length = 0;
+export const selectedSprites = document.getElementById('sprite');
 
-  updatePartyDisplay(generationData);
-}</code></pre>
+/**
+ * @type {HTMLSelectElement}
+ * @description Version filter: red, blue, or yellow
+ */
+export const selectedVersion = document.getElementById('version');
+
+/**
+ * @type {HTMLSelectElement}
+ * @description Filter for showing only final-evolution Pokémon
+ */
+export const selectedEvolution = document.getElementById('evolution');
+
+/**
+ * @type {HTMLSelectElement}
+ * @description Filter for excluding legendary Pokémon
+ */
+export const selectedLegendary = document.getElementById('legends');
+
+/**
+ * @type {HTMLSelectElement}
+ * @description Filter for excluding Pokémon that evolve by trade
+ */
+export const selectedEvolve = document.getElementById('evolve');
+
+/**
+ * @type {HTMLSelectElement}
+ * @description Filter for hiding unobtainable Pokémon
+ */
+export const selectedUnobtainable = document.getElementById('unobtainable');
+
+/**
+ * @type {HTMLElement}
+ * @description The container where filtered Pokémon are displayed
+ */
+export const results = document.getElementById('results');
+
+/**
+ * @type {HTMLElement}
+ * @description The loading message when JSON fetched
+ */
+export const loadingStatus = document.getElementById('loadingStatus');
+
+/**
+ * @type {HTMLElement}
+ * @description Live status region for party interaction updates.
+ */
+export const interactionStatus = document.getElementById('interactionStatus');</code></pre>
         </article>
     </section>
 
@@ -139,7 +116,7 @@ export function clearParty(generationData) {
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Aug 30 2026 13:58:46 GMT-0400 (Eastern Daylight Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 12:31:42 GMT-0500 (Eastern Standard Time)
 </footer>
 
 <script> prettyPrint(); </script>
