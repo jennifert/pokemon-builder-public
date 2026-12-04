@@ -6,15 +6,15 @@ This document tracks development tasks by planned release.
 
 **v1.0.1** is the maintenance release of the Generation I application.
 
-Development of **v1.1** is underway on `v1.1-database`. The SQLite database will provide a shared National Pokédex and generation-aware model for later generations, forms, type changes, Mega Evolutions, and custom game profiles. The existing application remains JSON-powered until migration and regression testing are complete.
+Development of **v1.1** is underway on `v1.1-database`. The SQLite database will provide a shared National Pokédex and generation-aware model for later generations, forms, type changes, Mega Evolutions, and custom game profiles. The application remains JSON-powered, with a planned transition from manually maintained JSON to validated SQLite-generated JSON. Pokémon Companion will publish the static application and JSDoc; no live API is required.
 
 ---
 
-# 🏗️ v1.1.0 — SQLite & Application Architecture Migration
+# 🏗️ v1.1.0 — SQLite & Static JSON Export
 
-Focus: complete the SQLite schema and Generation I data migration first, then choose and implement the API/application architecture before adding additional generations.
+Focus: complete the SQLite schema, Generation I import, validation and JSON export before dependency modernization, frontend integration and additional generations.
 
-> Goal: preserve the existing Generation I functionality while replacing the JSON-based data architecture with a relational, generation-aware data model.
+> Goal: preserve Generation I behavior while maintaining data in a relational, generation-aware model and publishing validated static JSON.
 
 ## SQLite Database (Current Priority)
 
@@ -60,11 +60,25 @@ Design and implementation details: [`docs/DATABASE.md`](./docs/DATABASE.md).
 - [ ] Compare calculated defensive matchups against the existing JSON data.
 - [ ] Verify all existing filters against the v1.0 dataset.
 - [ ] Ensure the initializer/import workflow can reproduce the complete development dataset.
-- [ ] Keep JSON migration/regression data until parity is confirmed.
+- [ ] Preserve original JSON migration/regression fixtures separately before overwriting runtime JSON.
+- [ ] Ensure a rebuild plus import reproduces the complete dataset; local-only edits are not authoritative.
 
-## Dependency Maintenance (After SQLite Setup)
+## Static JSON Export (After Import and Validation)
 
-Complete the SQLite schema, Generation I import, and database validation before modernizing the application dependencies.
+- [ ] Define a versioned export contract compatible with the current `generations.json` and `gen1.json` consumers.
+- [ ] Preserve original JSON fixtures outside the generated output directory.
+- [ ] Implement `database/scripts/export_json.py` with read-only database access and deterministic ordering.
+- [ ] Derive historical typing, availability, evolution filters and defensive matchup data from relational records.
+- [ ] Validate required fields, data types, identifiers, record counts and relationships before publishing.
+- [ ] Compare generated JSON semantics and frontend behavior against the preserved Generation I baseline.
+- [ ] Stage and validate the entire export before replacing runtime data; do not leave a partially updated dataset on failure.
+- [ ] Record schema version and source/release provenance; decide whether generated JSON is committed or built in CI.
+- [ ] Ensure reproducibility from committed schema, seeds and input data without relying on a local SQLite file.
+- [ ] Keep JSON as the frontend runtime format; exclude SQLite and backups from deployment.
+
+## Dependency Maintenance (After SQLite Setup and Export)
+
+Complete the SQLite schema, Generation I import, database validation and static export before modernizing the application dependencies.
 
 - [ ] Review current Node.js and npm LTS versions.
 - [ ] Run `npm outdated`.
@@ -76,7 +90,7 @@ Complete the SQLite schema, Generation I import, and database validation before 
 - [ ] Review Stylelint 18 migration requirements.
 - [ ] Review `stylelint-config-standard` compatibility.
 - [ ] Review Vite major-version migration requirements.
-- [ ] Determine whether Vite will be retained under the new application architecture.
+- [ ] Retain Vite and verify compatibility with the nested static deployment.
 - [ ] Review npm installation script permissions for ChromeDriver and esbuild.
 - [ ] Perform a clean dependency installation.
 - [ ] Verify JavaScript, CSS, and HTML linting.
@@ -85,36 +99,43 @@ Complete the SQLite schema, Generation I import, and database validation before 
 - [ ] Confirm database integrity is unaffected.
 - [ ] Commit dependency updates separately from database changes.
 
-## Application Architecture Decision (After Database and Dependency Review)
+## Application Architecture (Selected)
 
-The schema and SQL seeds are independent of the eventual backend. Next.js is an option, not a committed migration requirement.
-
-- [ ] Evaluate a Python-based API with the existing frontend versus a Next.js application with API routes.
-- [ ] Decide whether to retain Vite and vanilla JavaScript or migrate the frontend.
-- [ ] Choose the database access layer, project layout, API framework and deployment approach.
-- [ ] Document the decision before restructuring application code.
+- [x] Retain native ES Modules, vanilla JavaScript and Vite.
+- [x] Select SQLite for development data and generated JSON for read-only production data.
+- [x] Select Pokémon Companion (Eleventy / Nunjucks / Birch CSS) as the unified public website.
+- [x] Remove a mandatory Next.js or live API migration from v1.1.
+- [ ] Implement and test the selected architecture; see [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
 ## Frontend Integration
 
-- [ ] Set up the selected application structure.
-- [ ] Retain or migrate the existing Pico CSS interface.
-- [ ] Connect Generation I filtering and party behavior to the new data layer.
-- [ ] Preserve defensive team analysis and accessibility behavior.
-- [ ] Remove Vite-specific configuration only if the selected architecture no longer uses it.
+- [ ] Keep the current application and its standalone local development workflow.
+- [ ] Load validated generated JSON using the existing data-loading modules.
+- [ ] Preserve all filtering, party, defensive analysis and accessibility behavior.
+- [ ] Keep application and game-specific styling separate; coordinate incremental Birch CSS/shared navigation integration with Companion.
+- [ ] Define and test game profile selection through `?game-id=<slug>` with a graceful unsupported-ID fallback; enable custom profiles only when their datasets are ready.
 
-## API / Data Layer
+## Nested Deployment and JSDoc
 
-- [ ] Add API routes for Pokémon data.
-- [ ] Add API routes for generations.
-- [ ] Add API routes for versions.
-- [ ] Add API routes for types and defensive matchup data.
-- [ ] Move database queries into a reusable data layer.
-- [ ] Keep UI components independent from direct SQLite access.
-- [ ] Add consistent API error handling.
-- [ ] Document API contracts, validation and example responses.
-- [ ] Set up a Bruno collection with local development requests and environments.
-- [ ] Test success and error responses before frontend integration.
-- [ ] Ensure production Pokémon data is read-only through the public application.
+- [ ] Fix root-relative runtime data URLs using Vite's `import.meta.env.BASE_URL`.
+- [ ] Audit data-derived sprite URLs, CSS, JavaScript, navigation and generated documentation links.
+- [ ] Test standalone builds and `npm run build -- --base=/team-builder/`.
+- [ ] Move generated JSDoc to `docs/jsdoc/`, regenerate and verify its output.
+- [ ] Inventory old generated files and preserve handwritten docs and screenshots; decide whether generated JSDoc is committed or generated in CI.
+- [ ] Define pinned, reproducible application and JSDoc release artifacts with matching source provenance.
+
+## Pokémon Companion Integration and Deployment
+
+Companion owns the combined website and public deployment; implementation of its site-side tasks belongs in that repository.
+
+- [ ] Stage pinned Vite and JSDoc artifacts in `pokemon-companion/integrations/team-builder/`.
+- [ ] Verify non-overlapping output for `/team-builder/`, `/team-builder/docs/`, help, FAQ and changelog routes.
+- [ ] Establish reproducible, permitted sprite sourcing and check public output for secrets, ROMs and unapproved assets.
+- [ ] Verify the combined Eleventy site locally, then test a temporary Cloudflare static hosting URL.
+- [ ] Confirm hosting limits, build workflow, DNS, HTTPS and redirects before connecting `pokemon-team.ca`.
+- [ ] Update public and accessibility-test URLs after cutover is verified.
+- [ ] Keep DigitalOcean and old documentation links available until migration, rollback and archive requirements are satisfied.
+- [ ] Coordinate independent Team Builder and Companion releases; record the exact app/JSDoc revision published.
 
 ## Gen I Regression Testing
 
@@ -134,14 +155,11 @@ The schema and SQL seeds are independent of the eventual backend. Next.js is an 
 
 ## Cleanup
 
-- [ ] Retire runtime generation JSON files only after database migration and regression testing; preserve any needed migration fixtures or source data.
-- [ ] Remove obsolete JSON loading utilities.
-- [ ] Remove obsolete Vite files and dependencies only if Vite is replaced.
-- [ ] Update README for the selected application architecture.
+- [ ] Retire manually maintained runtime JSON only after verified export parity; retain necessary version-controlled migration inputs. Generated runtime JSON and its loaders remain required.
 - [x] Document database initialization.
-- [ ] Review JSDoc output configuration so generated files do not overwrite handwritten database documentation.
-- [ ] Document API/data architecture.
-- [ ] Update deployment documentation.
+- [ ] Review README and architecture documentation after implementation.
+- [ ] Update deployment documentation and public links once cutover is verified.
+- [ ] Preserve required repository content and history before retiring legacy deployment/documentation repositories.
 
 ---
 
@@ -220,9 +238,13 @@ Each generation should primarily extend database content. New application logic 
 
 # 🔮 Future Features
 
+## Optional Future API
+
+A Python or Node.js API is deferred unless a concrete requirement emerges that static JSON cannot satisfy. Bruno and API route tests may be considered for that separate project. No API is required for the current release.
+
 ## Custom ROM Enhancement Game Profiles
 
-Future companion sites should reuse this Team Builder rather than maintain separate applications. Game-specific data must reflect the actual rules, typing, forms, evolution and availability of each project, rather than treating the project as an unchanged official generation.
+The unified Pokémon Companion website will reuse this Team Builder at `/team-builder/` rather than maintain separate applications. Game-specific data must reflect the actual rules, typing, forms, evolution and availability of each project, rather than treating the project as an unchanged official generation.
 
 - [ ] Support loading a custom profile through `?game-id=<slug>`.
 - [ ] Add Pokémon Soul Yellow (`soul-yellow`).
@@ -230,7 +252,7 @@ Future companion sites should reuse this Team Builder rather than maintain separ
 - [ ] Add Pokémon Verdant (`verdant`).
 - [ ] Add the HGSS modernization and Platinum overhaul profiles (proposed IDs: `hgss`, `platinum`).
 - [ ] Define per-game overrides when base generation rules are insufficient.
-- [ ] Document how companion sites can link to the shared Team Builder and its public source repository.
+- [ ] Document how each Companion game section links to the shared Team Builder and its public source repository.
 
 These are later milestones; the v1.1 priority remains Generation I parity.
 
@@ -251,8 +273,8 @@ These are later milestones; the v1.1 priority remains Generation I parity.
 
 ## Performance
 
-- [ ] Review API response caching where appropriate.
-- [ ] Avoid unnecessary repeated database queries.
+- [ ] Review static JSON sizes, cache/version strategy and loading performance.
+- [ ] Avoid unnecessary repeated JSON fetches and development export queries.
 - [ ] Consider sprite lazy-loading as supported generations increase.
 - [ ] Consider offline/PWA support where compatible with the application architecture.
 
@@ -277,7 +299,7 @@ These are later milestones; the v1.1 priority remains Generation I parity.
 ## Automated Testing
 
 - [ ] Add unit tests for the data/query layer.
-- [ ] Add tests for API routes.
+- [ ] Add tests for import/export contracts, deterministic output and frontend JSON loading.
 - [ ] Add tests for generation filtering.
 - [ ] Add tests for version-exclusivity filtering.
 - [ ] Add tests for final-evolution filtering.
@@ -294,7 +316,8 @@ These are later milestones; the v1.1 priority remains Generation I parity.
 - [ ] Integrate linting into GitHub Actions.
 - [ ] Consider automated accessibility checks.
 - [ ] Consider Lighthouse CI.
-- [ ] Add automated database/data validation.
+- [ ] Add automated database/data validation and deterministic export checks.
+- [ ] Produce pinned application and JSDoc artifacts for Companion integration.
 
 ---
 
@@ -310,4 +333,4 @@ Useful if outside contributions increase.
   - Adding Pokémon/generation data.
   - Adding a new generation.
 - [ ] Add a data-contribution guide.
-- [x] Maintain generated API documentation where appropriate.
+- [x] Maintain generated JavaScript reference documentation (JSDoc).

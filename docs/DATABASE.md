@@ -4,9 +4,9 @@
 
 This document is the design reference for the SQLite data model planned for Pokémon Team Builder v1.1.
 
-The immediate v1.1 goal is to migrate the existing Generation I JSON data to SQLite while preserving current behavior. The schema is deliberately designed so later generations can add historical type changes, regional forms, Mega Evolution, Gigantamax, regional Pokédexes, and other generation-specific mechanics without redesigning the core database.
+The immediate v1.1 goal is to migrate the existing Generation I JSON data to SQLite, then generate validated JSON for the existing static application while preserving current behavior. The schema is deliberately designed so later generations can add historical type changes, regional forms, Mega Evolution, Gigantamax, regional Pokédexes, and other generation-specific mechanics without redesigning the core database.
 
-The database should model relationships rather than adding a new Boolean or column for every future Pokémon mechanic.
+The database should model relationships rather than adding a new Boolean or column for every future Pokémon mechanic. SQLite is the development data foundation; JSON remains the public runtime format. No production database or live API is required.
 
 ## Current Repository Paths
 
@@ -33,7 +33,7 @@ Current implementation status:
 - Database foreign key and integrity checks have passed.
 - `.gitignore` excludes `database/pokemon-builder.sqlite`.
 - The generated `.sqlite` file is local build data and should not be committed.
-- `public/data/gen1.json` remains the migration source while the SQLite version is being built and verified.
+- `public/data/gen1.json` remains the migration source while the SQLite version is being built and verified. Preserve an independent version-controlled migration fixture before replacing runtime JSON with exports.
 - `database/scripts/init_db.py` implements automated database construction, validation, backups, and safe replacement.
 - The database initialization utility has passed functional and simulated failure testing.
 
@@ -70,7 +70,7 @@ From the repository root:
 python3 database/scripts/init_db.py
 ```
 
-If an existing database is found, type `REBUILD` to confirm replacement. Any other response cancels the operation.
+If an existing database is found, type `REBUILD` to confirm replacement. Any other response cancels the operation. Rebuilding reconstructs the database from schema and seeds; unrepresented local changes will not be carried over. Future imports must run again after a rebuild. Run only one initializer at a time.
 
 ### Generated database
 
@@ -119,20 +119,7 @@ Development involved guided exercises, independent coding, debugging, testing an
 
 The script will be revisited following completion of additional Python coursework.
 
-## Design Principles
-
-- `pokemon` represents a species / National Pokédex entry.
-- `pokemon_forms` represents mechanically distinct forms of that species.
-- Types are normalized and referenced by ID.
-- Historical changes are generation-aware.
-- Games, generations, regions, and Pokédexes are separate concepts.
-- Availability means normal availability; glitches and unusual methods are supplemental resources.
-- Defensive weaknesses should be derived from type data when practical.
-- Final-evolution status should ultimately be derived from applicable evolution relationships rather than stored as a permanent species property.
-- Evolution data describes how the **current Pokémon/form evolves onward**, not how that Pokémon/form was obtained.
-- Pokémon Verdant / the Emerald Expansion companion builder should be represented as its own game/data profile rather than pretending it is an official Generation VI game.
-
-## Testing and validation
+### Testing and validation
 
 Tested successfully on December 2, 2026, using Python 3.14.4
 and SQLite 3.46.1 in Ubuntu under WSL on Windows 11.
@@ -159,6 +146,50 @@ and SQLite 3.46.1 in Ubuntu under WSL on Windows 11.
 - Auxiliary file checks do not guarantee that a database is unlocked.
 - Dataset completeness checks will be expanded as additional
   Pokémon tables and import scripts are implemented.
+
+## Design Principles
+
+- `pokemon` represents a species / National Pokédex entry.
+- `pokemon_forms` represents mechanically distinct forms of that species.
+- Types are normalized and referenced by ID.
+- Historical changes are generation-aware.
+- Games, generations, regions, and Pokédexes are separate concepts.
+- Availability means normal availability; glitches and unusual methods are supplemental resources.
+- Defensive weaknesses should be derived from type data when practical.
+- Final-evolution status should ultimately be derived from applicable evolution relationships rather than stored as a permanent species property.
+- Evolution data describes how the **current Pokémon/form evolves onward**, not how that Pokémon/form was obtained.
+- Pokémon Verdant / the Emerald Expansion companion builder should be represented as its own game/data profile rather than pretending it is an official Generation VI game.
+
+---
+
+# Static JSON Publication (Selected Architecture)
+
+The application and all data tooling remain in `pokemon-builder-public`. The public site, player documentation and deployment belong to [pokemon-companion](https://github.com/jennifert/pokemon-companion). See [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+```text
+Committed schema + seeds + canonical import inputs
+    -> SQLite development database
+    -> Python data validation and JSON export
+    -> public/data/ (generated runtime JSON)
+    -> Vite production build + JSDoc from the same revision
+    -> Pokémon Companion Eleventy output
+    -> Cloudflare static hosting (planned)
+```
+
+The initializer currently builds the schema and seeds only. The importer, completeness validator and exporter remain planned under `database/scripts/`. The generated SQLite file and backups are never production artifacts. Visitors read JSON through the static JavaScript application.
+
+## Export contract and reproducibility
+
+- Preserve original `public/data/gen1.json` and the generation registry as independent migration/regression fixtures before replacing runtime files. Decide their permanent location before implementing the exporter.
+- Initially target the current frontend's required fields, string-padded Dex IDs, sprite references, filters and defensive matchup behavior. Compare semantic content, not just JSON formatting.
+- Derive evolution status, type effectiveness and availability from applicable relational records; retain legacy behavior until differences are explicitly reviewed.
+- Use deterministic query ordering and JSON formatting; record dataset/schema version and source revision. Avoid nondeterministic timestamps in reproducibility comparisons.
+- Validate all required records and fields, foreign keys, integrity, relationships and export completeness. Stage the full export and verify it before publishing; avoid mixed-version datasets.
+- Use read-only SQLite connections for export. Rebuild from committed inputs before release; do not rely on untracked local database edits.
+- Decide whether generated JSON is committed or generated during release/CI; never treat exported JSON as a second independently edited source of truth.
+- For custom games, apply explicit game-specific data and overrides rather than silently inheriting incompatible generation rules. ROM enhancement source repositories remain authoritative for their gameplay values.
+
+The initial public build remains Generation I. The exact export schema, fixture location, metadata format and automated publishing workflow are implementation decisions, not completed features.
 
 ---
 
@@ -830,7 +861,7 @@ Implementation progress:
 - [ ] `form_types`
 - [ ] `pokemon_availability`
 
-Keep `public/data/gen1.json` available as the source used to verify the imported rows.
+Keep the original `public/data/gen1.json` available as the source used to verify the imported rows. Preserve it as a separate regression fixture before replacing runtime files with generated JSON.
 
 ## Phase 3 — evolution data
 
@@ -886,7 +917,15 @@ Instead:
 3. Compare the calculated result against the existing `weaknesses` objects in `public/data/gen1.json`.
 4. Keep the JSON values as migration/regression data until parity is confirmed.
 
-## Phase 5 — later/future tables
+## Phase 5 — Generation I import, validation and static export
+
+- [ ] Implement reproducible Generation I imports from preserved source data.
+- [ ] Verify 151 species, default forms, types, availability, evolutions and defensive calculations against the existing dataset.
+- [ ] Implement read-only Python JSON exports with deterministic ordering and a documented versioned contract.
+- [ ] Validate the complete export before replacing runtime JSON and run application regression tests.
+- [ ] Ensure the production build consumes only public JSON and approved static assets; coordinate pinned application and JSDoc artifacts with Pokémon Companion.
+
+## Phase 6 — later/future tables
 
 Add when corresponding features need them:
 
@@ -904,6 +943,6 @@ resources
 
 The important v1.1 goal is not to implement every future generation.
 
-v1.1 succeeds when the existing Generation I builder works from SQLite with the same user-visible behavior as the current JSON-powered application.
+v1.1 data migration succeeds when a reproducible SQLite build generates validated JSON that preserves the existing Generation I builder’s user-visible behavior. The public application continues to read JSON, not SQLite. The broader release also requires nested-path integration and regression checks as described in the roadmap.
 
 The migration should establish a stable relational model so future generations and custom profiles extend structured data rather than requiring another architectural rewrite.

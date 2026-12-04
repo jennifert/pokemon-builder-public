@@ -5,14 +5,15 @@
 [![Frontend](https://img.shields.io/badge/frontend-Vanilla_JS-yellow)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![Pico CSS](https://img.shields.io/badge/CSS-Pico-1095C1)](https://picocss.com/)
 [![Data](https://img.shields.io/badge/Data-JSON-success)](https://www.json.org/)
+[![Database](https://img.shields.io/badge/Development_DB-SQLite-003B57)](https://sqlite.org/)
 [![Vite](https://img.shields.io/badge/Bundler-Vite-646CFF?logo=vite)](https://vitejs.dev/)
-[![ESLint](https://img.shields.io/badge/ESLint-9-blue?logo=eslint&logoColor=white)](https://eslint.org/)
+[![ESLint](https://img.shields.io/badge/ESLint-blue?logo=eslint&logoColor=white)](https://eslint.org/)
 [![Stylelint](https://img.shields.io/badge/Linting-Stylelint-263238?logo=stylelint&logoColor=white)](https://stylelint.io/)
 [![JSDoc](https://img.shields.io/badge/Docs-JSDoc-F7DF1E?logo=javascript&logoColor=black)](https://jsdoc.app/)
 
 A modular, data-driven Pokémon team builder built with vanilla JavaScript, Vite, and Pico CSS.
 
-The current application uses reusable JSON generation data files. Development of a shared, generation-aware SQLite database is underway to support additional generations and custom game profiles without requiring increasingly complex JSON files.
+The application uses JSON datasets and will remain a static, client-side application. A shared, generation-aware SQLite development database is underway; Python will generate validated JSON for publication, supporting additional generations and custom game profiles without requiring a live database or API.
 
 ## ✨ Features
 
@@ -36,7 +37,7 @@ Generation I is available in the stable JSON-powered application. The v1.0.1 rel
 
 Development branch: [`v1.1-database`](https://github.com/jennifert/pokemon-builder-public/tree/v1.1-database)
 
-The current priority is building and validating the SQLite data foundation before changing the application architecture.
+The current priority is completing and validating the SQLite data foundation, then exporting reproducible JSON datasets for the existing Vite application.
 
 Completed:
 
@@ -48,15 +49,19 @@ Completed:
 
 Next: form categories, Pokémon species and forms, historical typing, availability, evolutions, type effectiveness, and the Generation I import and regression checks.
 
-The application still runs from JSON. SQLite is not yet connected to the frontend or a public API.
+The application still runs from the existing JSON files. The SQLite importer and JSON exporter are planned, not implemented. No production SQLite service or API is required.
 
 ### What's Next
 
-After the SQLite schema, Generation I import, and data validation are complete, review dependencies and choose the application/API architecture. A Python-based backend and Next.js API routes are both under consideration; the final choice is not required for the database work.
+Complete the SQLite schema, Generation I import, validation and static JSON exporter before dependency modernization and frontend integration. Retain vanilla JavaScript and Vite; Next.js and a live Python/Node API are not requirements for v1.1.
 
-The goal remains to preserve existing Generation I behavior before adding new generations. Future custom game profiles may also support companion sites for Pokémon ROM enhancement projects.
+The planned public home is the unified [Pokémon Companion](https://github.com/jennifert/pokemon-companion) website, built with Eleventy, Nunjucks and Birch CSS. A pinned Team Builder production build and its generated JSDoc will be included in one static deployment on Cloudflare, subject to hosting and migration verification.
 
-See [`TODO.md`](./TODO.md) for the roadmap and [`docs/DATABASE.md`](./docs/DATABASE.md) for the database model and development workflow.
+- Planned application: `https://pokemon-team.ca/team-builder/`
+- Planned developer documentation: `https://pokemon-team.ca/team-builder/docs/`
+- Existing DigitalOcean deployment remains in service until the migration is verified.
+
+See [`TODO.md`](./TODO.md) for the roadmap, [`docs/DATABASE.md`](./docs/DATABASE.md) for the data model and [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for repository responsibilities and the static publication pipeline.
 
 ## 📄 License
 
@@ -82,7 +87,9 @@ This project is unofficial and does not claim ownership of Pokémon intellectual
 - Current application data: JSON
 - Database under development: SQLite
 - Database development tooling: Python 3 (standard library)
-- API/backend: to be selected after the database milestone
+- Production data delivery: static JSON generated from SQLite (planned)
+- Public website integration: Eleventy / Nunjucks / Birch CSS in Pokémon Companion (planned)
+- Hosting: unified Cloudflare static deployment (planned)
 - Documentation: JSDoc
 - Linting: ESLint, Stylelint, html-validate
 - Accessibility: axe-core CLI
@@ -186,6 +193,10 @@ On an existing database, enter `REBUILD` to confirm replacement. Any other respo
 
 The initializer was developed through guided Python exercises and AI-assisted implementation of advanced sections. See its module docstring and the database documentation for development and learning notes.
 
+### Planned import and export workflow
+
+After the remaining schema is implemented, preserve the original Generation I JSON as a separate migration/regression fixture before generating replacements. The planned Python importer, validation and export scripts will recreate the complete dataset from version-controlled inputs and produce `public/data/` JSON compatible with the application. They are not available yet. The SQLite file itself will not be published.
+
 ## 📁 Project Structure
 
 ```text
@@ -223,15 +234,17 @@ The initializer was developed through guided Python exercises and AI-assisted im
 │   │   └── 002-generation-1-types.sql
 │   ├── scripts/
 │   │   └── init_db.py          # Safe database initialization utility
+│   │   # Planned: import_gen1.py, validate_gen1.py, export_json.py
 │   └── pokemon-builder.sqlite  # Generated locally; ignored by Git
 │
 ├── docs/
 │   ├── DATABASE.md             # SQLite design and development workflow
+│   ├── ARCHITECTURE.md         # Static publication and repository responsibilities
+│   ├── jsdoc/                  # Generated JSDoc (new configured destination)
 │   └── ...                     # Other documentation and screenshots
 │
 ├── package.json                # Project metadata and npm scripts
 ├── package-lock.json           # Locked dependency versions
-├── vite.config.js              # Vite configuration (if present)
 ├── eslint.config.js            # ESLint configuration
 ├── .stylelintrc                # Stylelint configuration
 ├── jsdoc.json                  # JSDoc configuration
@@ -265,22 +278,25 @@ Enabled Generation
 gen1.json
 ```
 
-The planned v1.1 flow is separate from the current runtime:
+The selected v1.1 development and publication flow is:
 
 ```text
-SQL schema + ordered seeds + planned Generation I importer
-                         │
-                         ▼
-                   SQLite database
-                         │
-                         ▼
-                   API / data layer
-                         │
-                         ▼
-                     Team Builder
+Version-controlled schema, seeds and import sources
+                    ↓
+            SQLite development DB
+                    ↓
+         Python validation and export
+                    ↓
+          Generated public JSON
+                    ↓
+       Vite application production build
+                    ↓
+     Pokémon Companion Eleventy output + JSDoc
+                    ↓
+        Cloudflare static hosting (planned)
 ```
 
-Only the initial schema, seeds, and database initializer are implemented so far. The importer, API and frontend integration remain planned.
+The initial schema, seeds and initializer are implemented. Import, export, nested-path integration and deployment are still planned. Visitors will load static JSON; no production SQLite database or live API is needed.
 
 ## 📷 Screenshots
 
@@ -301,8 +317,8 @@ Only the initial schema, seeds, and database initializer are implemented so far.
 The project separates application logic from Pokémon data.
 
 - `src/` contains reusable JavaScript modules.
-- `public/data/` contains generation-specific game data.
-- The existing application loads JSON; the v1.1 goal is to add future generations primarily through relational data rather than rewriting application logic.
+- `public/data/` contains the runtime JSON datasets; these will be generated from SQLite after parity is verified.
+- SQLite schema, seeds and import sources are maintained in this repository; JSON is the publication format. New generations should primarily require data additions, not application rewrites.
 - `style.css` contains only project-specific styles, while `pico.min.css` provides the base UI framework.
 
 ## 📜 NPM Scripts
@@ -325,7 +341,8 @@ The project separates application logic from Pokémon data.
 
 - [`TODO.md`](./TODO.md) — Full roadmap and implementation plan
 - [`docs/DATABASE.md`](./docs/DATABASE.md) — SQLite design, initialization, testing and backup guidance
-- [JavaScript Code Reference](https://jennifert.github.io/pokemon-builder-public-docs/) — Auto-generated [JSDoc](https://jsdoc.app/) documentation (not a REST API reference)
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Static export architecture and publishing contract
+- [JavaScript Code Reference](https://jennifert.github.io/pokemon-builder-public-docs/) — Existing generated JSDoc site; planned migration to `/team-builder/docs/` on Pokémon Companion
 
 ## 🎯 Project Goals
 
@@ -351,7 +368,7 @@ This project uses [JSDoc](https://jsdoc.app/) to generate documentation from cod
 npm run docs
 ```
 
-Check the configured JSDoc output destination before regenerating documentation to ensure it does not overwrite handwritten documentation such as `docs/DATABASE.md`.
+The updated `jsdoc.json` targets `docs/jsdoc/`. Regenerate locally and check output and internal links before publishing. Do not delete the whole `docs/` directory: it also contains handwritten documentation and screenshots. Legacy generated files and the separate documentation repository require inventory and migration verification before retirement.
 
 #### 📖 How it's structured:
 
@@ -385,13 +402,24 @@ npm run build
 
 ## 🌐 Deployment
 
-The current JSON-powered public site is deployed as a static site through DigitalOcean. The future database/API deployment approach will be documented after the application architecture is selected.
+The existing static DigitalOcean deployment remains available until cutover is verified. Its current release workflow is unchanged: build the application, copy the output to the existing deployment repository and verify production.
 
-1. Run the local production checks and build.
-2. Copy the contents of the generated `dist/` folder into the private deployment repository.
-3. Commit and push the updated static files.
-4. DigitalOcean automatically deploys the new commit.
-5. Verify the production site after deployment.
+### Planned unified static deployment
+
+[Pokémon Companion](https://github.com/jennifert/pokemon-companion) owns the public site and its Cloudflare static deployment. This repository continues to own application source, data tooling, releases and developer documentation.
+
+After completing the importer/exporter and nested-path support:
+
+1. Rebuild and validate SQLite from version-controlled inputs, then export public JSON.
+2. Run linting, regression tests and accessibility checks.
+3. Build for the nested route using `npm run build -- --base=/team-builder/`.
+4. Generate JSDoc with `npm run docs`.
+5. Stage verified `dist/` and `docs/jsdoc/` artifacts from the same pinned source revision in Pokémon Companion.
+6. Build the combined Eleventy output, verify data/sprite/documentation paths, and deploy to Cloudflare static hosting.
+
+The nested build command is a planned integration target: runtime fetch URLs and sprite paths also need changes and testing. No production database, server-side API or separate Team Builder domain is required. Keep the old deployment and documentation links available until the new site, asset rights, DNS/HTTPS and redirects are verified.
+
+See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the detailed integration contract.
 
 ## 🚀 Using the Team Builder
 
